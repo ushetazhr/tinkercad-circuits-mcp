@@ -1,3 +1,4 @@
+// Copyright (c) 2026 ushetazhr — MIT License (see LICENSE).
 // Tinkercad Circuits bridge — installed into the page as `window.__tkBridge`.
 //
 // The Rust side evaluates this file (idempotent) and calls individual

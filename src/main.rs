@@ -1,3 +1,4 @@
+// Copyright (c) 2026 ushetazhr — MIT License (see LICENSE).
 //! Binary entry point: parse minimal CLI flags, configure logging to stderr,
 //! and serve MCP over stdio (stdout is reserved for JSON-RPC).
 
@@ -100,6 +101,8 @@ async fn main() -> ExitCode {
         "trace" => tracing::Level::TRACE,
         _ => tracing::Level::INFO,
     };
+    eprintln!("tk-mcp by ushetazhr - https://github.com/ushetazhr/tinkercad-circuits-mcp");
+
     tracing_subscriber::fmt()
         .with_max_level(filter)
         .with_writer(std::io::stderr)

@@ -3,7 +3,9 @@ name = "tk-mcp"
 version = "0.1.0"
 edition = "2021"
 description = "Tinkercad Circuits master MCP server (CDP + Rust circuit engine)"
+authors = ["ushetazhr"]
 license = "MIT"
+repository = "https://github.com/ushetazhr/tinkercad-circuits-mcp"
 publish = false
 
 [[bin]]

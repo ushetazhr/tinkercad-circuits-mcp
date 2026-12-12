@@ -3,6 +3,8 @@
 Rust MCP server (stdio) yang mengontrol **Tinkercad Circuits** lewat CDP (Chrome 158) +
 bridge JS internal + logika elektronika di Rust.
 
+> **Author:** ushetazhr (Usheta Andi Kumala) · **Repo:** https://github.com/ushetazhr/tinkercad-circuits-mcp · **Lisensi:** MIT (lihat `LICENSE`). Binary `tk-mcp.exe` mencetak baris kredit `tk-mcp by ushetazhr - https://github.com/ushetazhr/tinkercad-circuits-mcp` ke `stderr` saat start (JSON-RPC di `stdout` tetap murni).
+
 Status: **Fase 0–3 selesai** — 7 tool, 80 unit test + 3 schema test + 10 integration test,
 `cargo clippy --all-targets -- -D warnings` bersih, binary rilis **1.94 MB**
 (`opt-level="z"`, `lto=true`, `codegen-units=1`, `panic="abort"`, `strip=true`).
