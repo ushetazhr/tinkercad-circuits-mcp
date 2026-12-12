@@ -1,0 +1,36 @@
+target/
+target-*/
+*.pdb
+*.exe
+*.zip
+.env
+
+# Konfigurasi Cargo lokal (path drive pribadi). Template publik: .cargo/config.toml.example
+.cargo/config.toml
+
+# Live-test screenshots and probe dumps (regenerate with scripts/e2e_live.py)
+/artifacts/
+cdp_*_report.json
+cdp_*_detail*.json
+cdp_selector_details.json
+cdp_runtime_value.json
+tk_*_result.json
+cdp_runtime_detail.json
+cdp_runtime_detail_raw.json
+cdp_runtime_report.json
+
+# Chrome debug profile when kept inside the repo (holds the Autodesk session)
+/.chrome-profile/
+.chrome-profile/
+tinkercad-chrome-profile/
+
+# Scratch used by smoke + e2e scripts
+/tmp/
+/tmp-chrome/
+*.log
+*.pyc
+__pycache__/
+.tmp_good.txt
+
+# Hermes verification cache
+/.hermes/
