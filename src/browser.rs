@@ -1,9 +1,9 @@
 //! Chrome discovery + launch with a dedicated user-data-dir.
 //!
 //! Chrome 158 ignores `--remote-debugging-port` when the default profile is in
-//! use, so we always launch with an explicit `--user-data-dir` on D:. The
-//! resulting process is assigned to a kill-on-close Job Object, and the port is
-//! read back from `DevToolsActivePort` so nothing is hardcoded.
+//! use, so we always launch with an explicit `--user-data-dir`. The resulting
+//! process is assigned to a kill-on-close Job Object, and the port is read
+//! back from `DevToolsActivePort` so nothing is hardcoded.
 
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -23,11 +23,34 @@ pub struct LaunchConfig {
     pub window_size: (u32, u32),
 }
 
+/// Resolve the default dedicated Chrome profile directory.
+///
+/// 1. `TK_MCP_CHROME_PROFILE` env var wins verbatim (non-empty values only).
+/// 2. Otherwise `<LOCALAPPDATA>/tk-mcp/chrome-profile` on Windows, falling
+///    back to the OS temp dir under `tk-mcp/chrome-profile`.
+pub fn default_chrome_profile_with(env_override: Option<String>) -> PathBuf {
+    if let Some(v) = env_override {
+        let v = v.trim();
+        if !v.is_empty() {
+            return PathBuf::from(v);
+        }
+    }
+    let base = std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    base.join("tk-mcp").join("chrome-profile")
+}
+
+/// Default dedicated Chrome profile (see [`default_chrome_profile_with`]).
+pub fn default_chrome_profile() -> PathBuf {
+    default_chrome_profile_with(std::env::var("TK_MCP_CHROME_PROFILE").ok())
+}
+
 impl Default for LaunchConfig {
     fn default() -> Self {
         Self {
             chrome_path: None,
-            user_data_dir: PathBuf::from("D:/HERMES/_SYSTEM/tinkercad-chrome-profile"),
+            user_data_dir: default_chrome_profile(),
             port: 9222,
             headless: false,
             start_url: "https://www.tinkercad.com/dashboard".to_string(),
@@ -229,14 +252,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn default_config_targets_dedicated_profile_on_d() {
+    fn default_config_targets_dedicated_profile() {
+        // Env may be set by the host; assert shape, not an exact personal path.
         let cfg = LaunchConfig::default();
-        assert_eq!(
-            cfg.user_data_dir,
-            PathBuf::from("D:/HERMES/_SYSTEM/tinkercad-chrome-profile")
+        assert!(
+            !cfg.user_data_dir.to_string_lossy().contains("HERMES"),
+            "default profile must not embed personal paths: {:?}",
+            cfg.user_data_dir
         );
         assert_eq!(cfg.port, 9222, "fixed port keeps attach predictable");
         assert!(!cfg.headless, "Tinkercad needs GPU/WebGL -> headed");
+    }
+
+    #[test]
+    fn default_profile_resolver_honours_env_override_without_drive_literals() {
+        // Env override wins verbatim.
+        let dir = default_chrome_profile_with(Some("C:/tmp/tk-profile-env".to_string()));
+        assert_eq!(dir, PathBuf::from("C:/tmp/tk-profile-env"));
+
+        // Fallback never hardcodes a personal drive path, and is a dedicated
+        // profile subdir named `chrome-profile` under a generic base.
+        let dir = default_chrome_profile_with(None);
+        assert!(
+            !dir.to_string_lossy().contains("HERMES"),
+            "fallback must not embed personal paths: {dir:?}"
+        );
+        assert_eq!(
+            dir.file_name().map(|n| n.to_string_lossy().into_owned()),
+            Some("chrome-profile".to_string())
+        );
+        assert!(dir.is_absolute(), "fallback must be absolute: {dir:?}");
     }
 
     #[test]
@@ -247,9 +292,13 @@ mod tests {
 
     #[test]
     fn build_args_always_isolates_the_profile() {
-        let cfg = LaunchConfig { port: 9333, ..LaunchConfig::default() };
+        let cfg = LaunchConfig {
+            port: 9333,
+            user_data_dir: PathBuf::from("C:/tmp/tk-profile-test"),
+            ..LaunchConfig::default()
+        };
         let args = build_args(&cfg);
-        assert!(args.iter().any(|a| a == "--user-data-dir=D:/HERMES/_SYSTEM/tinkercad-chrome-profile"));
+        assert!(args.iter().any(|a| a == "--user-data-dir=C:/tmp/tk-profile-test"));
         assert!(args.iter().any(|a| a == "--remote-debugging-port=9333"));
         assert!(args.iter().any(|a| a == "--remote-allow-origins=*"));
         assert!(args.iter().any(|a| a.starts_with("--window-size=1680,")));

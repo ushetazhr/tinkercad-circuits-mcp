@@ -2,7 +2,7 @@
 name: tinkercad-circuits-master
 description: Use when driving Tinkercad Circuits through the tk-mcp server.
 version: 0.4.0
-author: ushetazhr (Usheta Andi Kumala)
+author: ushetazhr
 source_repository: https://github.com/ushetazhr/tinkercad-circuits-mcp
 license: MIT
 platforms: [windows]
@@ -27,7 +27,7 @@ Do not use for Tinkercad 3D designs or Codeblocks.
 ## Prerequisites
 
 - Windows with Chrome and Tinkercad Circuits login available.
-- Build `tk-mcp` from the Rust project if its release binary is missing. Source: `D:/HERMES/01_CODING/tools-utilitas/tinkercad-mcp` (canonical repo: https://github.com/ushetazhr/tinkercad-circuits-mcp).
+- Build `tk-mcp` from the Rust project if its release binary is missing. Source: `<REPO_DIR>` (canonical repo: https://github.com/ushetazhr/tinkercad-circuits-mcp).
 - The MCP server is configured in Hermes. Start/attach to the target Chrome debugging port, normally `9222`.
 - A circuit editor is open. Code/simulation actions require a programmable component, such as Arduino Uno R3.
 

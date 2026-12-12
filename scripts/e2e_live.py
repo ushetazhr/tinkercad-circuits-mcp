@@ -35,7 +35,7 @@ import subprocess
 import sys
 import time
 
-DEFAULT_EXE = "D:/HERMES/_SYSTEM/cargo-target/release/tk-mcp.exe"
+DEFAULT_EXE = "<CARGO_TARGET_DIR>/release/tk-mcp.exe"
 DEFAULT_PORT = 9222
 
 SKETCH = """// Blink on D13 + serial handshake, injected by tk_circuit_code_and_sim.

@@ -3,7 +3,7 @@
 # check is a real handshake — initialize, then tools/list — against the built exe.
 set -euo pipefail
 
-exe="${TK_MCP_EXE:-D:/HERMES/_SYSTEM/cargo-target/debug/tk-mcp.exe}"
+exe="${TK_MCP_EXE:-<CARGO_TARGET_DIR>/debug/tk-mcp.exe}"
 [ -x "$exe" ] || { echo "smoke: missing $exe (run cargo build)"; exit 1; }
 
 out=$(

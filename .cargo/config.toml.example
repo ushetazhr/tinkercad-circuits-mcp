@@ -1,11 +1,11 @@
 [build]
-target-dir = "D:/HERMES/_SYSTEM/cargo-target"
+target-dir = "<CARGO_TARGET_DIR>"
 
 [target.x86_64-pc-windows-gnu]
 # `windows-link` emits raw-dylib imports, so rustc shells out to `dlltool`,
 # which in turn needs `as`. The toolchain's bundled rust-mingw ships dlltool but
 # no assembler, so a real MinGW binutils must be on PATH:
-#   D:\HERMES\_SYSTEM\mingw\mingw64\bin
+#   <MINGW_BIN>
 # Linking itself still uses rustc's self-contained gcc shim (the default).
 
 [net]

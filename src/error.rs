@@ -133,10 +133,10 @@ mod tests {
     #[test]
     fn io_error_carries_path_and_source() {
         let err = TkError::Io {
-            path: "D:/tmp/x.png".into(),
+            path: "C:/tmp/x.png".into(),
             source: std::io::Error::new(std::io::ErrorKind::NotFound, "missing"),
         };
-        assert!(err.to_string().contains("D:/tmp/x.png"));
+        assert!(err.to_string().contains("C:/tmp/x.png"));
         assert_eq!(err.kind(), "io_error");
     }
 }

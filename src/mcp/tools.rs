@@ -44,7 +44,7 @@ impl TkServer {
     /// Attach to Chrome (or launch the dedicated profile), verify Circuits mode,
     /// and record the canvas geometry baseline.
     #[tool(
-        description = "Attach to a Chrome instance driving Tinkercad (or launch a dedicated profile at D:\\HERMES\\_SYSTEM\\tinkercad-chrome-profile), detect whether the editor is in Circuits mode, and capture the canvas geometry baseline so later coordinates are deterministic. Returns port, target id, mode, circuits_ready, and next_step. Call this first; every other tool needs an active session."
+        description = "Attach to a Chrome instance driving Tinkercad (or launch a dedicated profile (default `%LOCALAPPDATA%\\tk-mcp\\chrome-profile`)), detect whether the editor is in Circuits mode, and capture the canvas geometry baseline so later coordinates are deterministic. Returns port, target id, mode, circuits_ready, and next_step. Call this first; every other tool needs an active session."
     )]
     async fn tk_session_attach(
         &self,

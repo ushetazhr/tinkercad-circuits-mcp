@@ -16,9 +16,12 @@ impl Drop for KillOnDrop {
 }
 
 fn release_exe() -> String {
-    let target_dir =
-        std::env::var("CARGO_TARGET_DIR").unwrap_or_else(|_| "D:/HERMES/_SYSTEM/cargo-target".into());
-    format!("{target_dir}/release/tk-mcp.exe")
+    // Cargo provides the built binary path to integration tests at compile time.
+    if let Ok(p) = std::env::var("CARGO_BIN_EXE_tk-mcp") {
+        return p;
+    }
+    let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
+    format!("{manifest}/target/release/tk-mcp.exe")
 }
 
 fn spawn_reader<R: Read + Send + 'static>(mut reader: R) -> mpsc::Receiver<String> {

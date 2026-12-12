@@ -29,10 +29,10 @@
 | Aspek | Keputusan |
 |---|---|
 | Target triple | `x86_64-pc-windows-gnu` |
-| `RUSTUP_HOME` / `CARGO_HOME` | `D:\HERMES\_SYSTEM\rust\{rustup,cargo}` |
-| Repo | `D:\HERMES\01_CODING\tools-utilitas\tinkercad-mcp` |
-| `target-dir` | `D:\HERMES\_SYSTEM\cargo-target` (via `.cargo/config.toml`) |
-| Profil Chrome | `D:\HERMES\_SYSTEM\tinkercad-chrome-profile` |
+| `RUSTUP_HOME` / `CARGO_HOME` | `<RUST_HOME>\{rustup,cargo}` |
+| Repo | `<REPO_DIR>` |
+| `target-dir` | `<CARGO_TARGET_DIR>` (via `.cargo/config.toml`) |
+| Profil Chrome | `<CHROME_PROFILE_DIR>` |
 | Disk | semua artefak build di `D:` (C: hampir penuh) |
 | Release profile | `opt-level="z"`, `lto=true`, `codegen-units=1`, `panic="abort"`, `strip=true` |
 
@@ -245,7 +245,7 @@ dikutip (Iron Law `verification-before-completion`).
 
 ## 10. Fase & kriteria terima
 
-**Fase 0 — fondasi** ✅ *selesai*: toolchain GNU 1.100.1 di `D:\HERMES\_SYSTEM\rust`,
+**Fase 0 — fondasi** ✅ *selesai*: toolchain GNU 1.100.1 di `<RUST_HOME>`,
 `cargo build --release` menghasilkan `tk-mcp.exe` **1.6 MB**, 31 test hijau, Job Object
 membunuh child (diverifikasi lewat `tasklist`).
 

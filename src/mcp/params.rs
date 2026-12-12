@@ -18,7 +18,7 @@ pub struct SessionAttachArgs {
     pub chrome_path: Option<String>,
 
     /// User-data-dir for the dedicated profile.
-    /// Default: D:\HERMES\_SYSTEM\tinkercad-chrome-profile
+    /// Default: `%LOCALAPPDATA%\tk-mcp\chrome-profile` (or `$TK_MCP_CHROME_PROFILE`).
     #[serde(default)]
     pub user_data_dir: Option<String>,
 

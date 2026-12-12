@@ -19,7 +19,7 @@ USAGE:
 OPTIONS:
     --port <u16>            Attach to an existing Chrome DevTools port
     --chrome-path <PATH>    chrome.exe / msedge.exe to launch
-    --user-data-dir <PATH>  Dedicated profile (default: D:\\HERMES\\_SYSTEM\\tinkercad-chrome-profile)
+    --user-data-dir <PATH>  Dedicated profile (default: %LOCALAPPDATA%/tk-mcp/chrome-profile; override: TK_MCP_CHROME_PROFILE env)
     --start-url <URL>       Page to open on launch (default: https://www.tinkercad.com/dashboard)
     --headless              Launch Chrome without a window (WebGL may break)
     --log-level <LEVEL>     error|warn|info|debug|trace (default: info)

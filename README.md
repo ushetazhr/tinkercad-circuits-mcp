@@ -1,12 +1,17 @@
 # tk-mcp — Tinkercad Circuits Master MCP Server
 
+[![Release](https://img.shields.io/github/v/release/ushetazhr/tinkercad-circuits-mcp?label=release&color=blue)](https://github.com/ushetazhr/tinkercad-circuits-mcp/releases/tag/v1.0.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Language](https://img.shields.io/badge/language-Rust-orange)
+![Tests](https://img.shields.io/badge/tests-102%20passed-brightgreen)
+
 Rust MCP server (stdio) yang mengontrol **Tinkercad Circuits** lewat CDP (Chrome 158) +
 bridge JS internal + logika elektronika di Rust.
 
-> **Author:** ushetazhr (Usheta Andi Kumala) · **Repo:** https://github.com/ushetazhr/tinkercad-circuits-mcp · **Lisensi:** MIT (lihat `LICENSE`). Binary `tk-mcp.exe` mencetak baris kredit `tk-mcp by ushetazhr - https://github.com/ushetazhr/tinkercad-circuits-mcp` ke `stderr` saat start (JSON-RPC di `stdout` tetap murni).
+> **Author:** ushetazhr · **Repo:** https://github.com/ushetazhr/tinkercad-circuits-mcp · **Lisensi:** MIT (lihat `LICENSE`). Binary `tk-mcp.exe` mencetak baris kredit `tk-mcp by ushetazhr - https://github.com/ushetazhr/tinkercad-circuits-mcp` ke `stderr` saat start (JSON-RPC di `stdout` tetap murni).
 
-Status: **Fase 0–3 selesai** — 7 tool, 80 unit test + 3 schema test + 10 integration test,
-`cargo clippy --all-targets -- -D warnings` bersih, binary rilis **1.94 MB**
+Status: **Fase 0–3 selesai** — 7 tool, 89 unit test + 3 schema test + 10 integration test + 1 watermark test,
+`cargo clippy --all-targets -- -D warnings` bersih, binary rilis **~1.97 MB**
 (`opt-level="z"`, `lto=true`, `codegen-units=1`, `panic="abort"`, `strip=true`).
 
 ## Instalasi Cepat (tanpa build Rust)
@@ -21,7 +26,7 @@ Cara termudah: pakai binary dari halaman [Releases](https://github.com/ushetazhr
    Copy-Item -Recurse .\skills\tinkercad-circuits-master <HERMES_HOME>\skills\
    ```
 
-   Bila Hermes-mu memakai `skills.external_dirs` (mis. `D:\HERMES\88_SKILLS`), salin ke folder pertama di daftar itu.
+   Bila Hermes-mu memakai `skills.external_dirs` (mis. `<SKILLS_DIR>`), salin ke folder pertama di daftar itu.
 3. Daftarkan MCP server di `config.yaml` Hermes:
 
    ```yaml
@@ -51,31 +56,31 @@ Catatan: sesi login Autodesk hanya tersimpan di profil Chrome di atas — jangan
 
 ## Prasyarat (hanya untuk build dari source)
 
-- Chrome terpasang (auto-detect). Profil terdedikasi: `D:\HERMES\_SYSTEM\tinkercad-chrome-profile`
+- Chrome terpasang (auto-detect). Profil terdedikasi: `<CHROME_PROFILE_DIR>`
   (login Autodesk sekali di profil ini, sesi awet).
-- Toolchain Rust: `stable-x86_64-pc-windows-gnu`, `RUSTUP_HOME`/`CARGO_HOME` di `D:\HERMES\_SYSTEM\rust`.
-- MinGW-w64 binutils di `D:\HERMES\_SYSTEM\mingw\mingw64\bin` **wajib** ada di `PATH`:
+- Toolchain Rust: `stable-x86_64-pc-windows-gnu`, `RUSTUP_HOME`/`CARGO_HOME` di `<RUST_HOME>`.
+- MinGW-w64 binutils di `<MINGW_BIN>` **wajib** ada di `PATH`:
   `windows-link` memakai `raw-dylib`, jadi rustc memanggil `dlltool`, yang butuh `as`.
   Toolchain Rust hanya membawa `dlltool` tanpa assembler.
 
 ## Build
 
 ```bash
-export RUSTUP_HOME="D:/HERMES/_SYSTEM/rust/rustup"
-export CARGO_HOME="D:/HERMES/_SYSTEM/rust/cargo"
+export RUSTUP_HOME="<RUST_HOME>/rustup"
+export CARGO_HOME="<RUST_HOME>/cargo"
 export PATH="/d/HERMES/_SYSTEM/mingw/mingw64/bin:/d/HERMES/_SYSTEM/rust/cargo/bin:$PATH"
 cargo build --release
 ```
 
-Binary: `D:\HERMES\_SYSTEM\cargo-target\release\tk-mcp.exe`
+Binary: `<CARGO_TARGET_DIR>\release\tk-mcp.exe`
 (`opt-level=z` + LTO + strip).
 
 ## Test
 
 ```bash
 cargo clippy --all-targets -- -D warnings   # wajib bersih (CI gate)
-cargo test                                  # 80 unit + 3 schema + 10 integration
-TK_MCP_EXE="D:/HERMES/_SYSTEM/cargo-target/release/tk-mcp.exe" bash scripts/mcp_smoke.sh
+cargo test                                  # 89 unit + 3 schema + 10 integration + 1 watermark
+TK_MCP_EXE="<CARGO_TARGET_DIR>/release/tk-mcp.exe" bash scripts/mcp_smoke.sh
 ```
 
 Integration test memakai WebSocket CDP palsu (termasuk kasus **socket ditutup mendadak**
@@ -88,7 +93,7 @@ berhenti). Untuk login tanpa kehilangan sesi browser:
 
 ```powershell
 Start-Process 'C:\Program Files\Google\Chrome\Application\chrome.exe' `
-  -ArgumentList '--user-data-dir=D:\HERMES\_SYSTEM\tinkercad-chrome-profile','--remote-debugging-port=9222'
+  -ArgumentList '--user-data-dir=<CHROME_PROFILE_DIR>','--remote-debugging-port=9222'
 ```
 
 1. Login / daftar Autodesk di jendela itu (profil menyimpan sesi).
@@ -140,7 +145,16 @@ Catatan desain:
 
 ## Arsitektur
 
+```mermaid
+flowchart LR
+    A[Hermes Agent] -->|MCP stdio JSON-RPC| B[tk-mcp Rust Engine]
+    B -->|Chrome DevTools Protocol| C[CDP WebSocket]
+    C --> D[JS Bridge / window.__tkBridge]
+    D --> E[Tinkercad Circuits Editor]
+    B -. log ke stderr, stdout murni JSON-RPC .-> B
 ```
+
+```text
 src/
 ├── main.rs            # CLI args + tokio entry + rmcp stdio
 ├── lib.rs             # Expose modul untuk integration test
